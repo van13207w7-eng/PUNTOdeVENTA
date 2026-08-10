@@ -1,0 +1,55 @@
+DROP DATABASE IF EXISTS db_punto_venta;
+CREATE DATABASE db_punto_venta;
+USE db_punto_venta;
+
+-- 1. Catálogo de Productos (Inventario)
+CREATE TABLE producto (
+    id_producto INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    categoria VARCHAR(50) NOT NULL,
+    precio DECIMAL(10,2) NOT NULL,
+    stock INT NOT NULL
+);
+
+-- 2. Control de Jornadas del Fin de Semana
+CREATE TABLE jornada (
+    id_jornada INT AUTO_INCREMENT PRIMARY KEY,
+    fecha_apertura TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    cierre_sabado DATETIME DEFAULT NULL,
+    cierre_domingo DATETIME DEFAULT NULL,
+    subtotal_sabado DECIMAL(10,2) DEFAULT 0.00,
+    subtotal_domingo DECIMAL(10,2) DEFAULT 0.00,
+    sueldos_pagados DECIMAL(10,2) DEFAULT 0.00,
+    total_neto DECIMAL(10,2) DEFAULT 0.00,
+    estado VARCHAR(20) DEFAULT 'ABIERTO_SABADO'
+);
+
+-- 3. Venta/Ticket
+CREATE TABLE venta (
+    id_venta INT AUTO_INCREMENT PRIMARY KEY,
+    id_jornada INT,
+    dia_semana VARCHAR(10),
+    total DECIMAL(10,2),
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_jornada) REFERENCES jornada(id_jornada) ON DELETE CASCADE
+);
+
+-- 4. Detalle de la Venta
+CREATE TABLE detalle_venta (
+    id_detalle INT AUTO_INCREMENT PRIMARY KEY,
+    id_venta INT,
+    id_producto INT,
+    precio_unitario DECIMAL(10,2),
+    cantidad INT,
+    subtotal DECIMAL(10,2),
+    FOREIGN KEY (id_venta) REFERENCES venta(id_venta) ON DELETE CASCADE,
+    FOREIGN KEY (id_producto) REFERENCES producto(id_producto)
+);
+
+-- DATOS DE PRUEBA INITIALES
+INSERT INTO producto (nombre, categoria, precio, stock) VALUES
+('Labial Humectante', 'Cosméticos', 10.00, 50),
+('Esmalte de Uñas', 'Cosméticos', 15.00, 40),
+('Carrito de Juguete', 'Juguetes', 20.00, 30),
+('Mochila Escolar', 'Mochilas', 150.00, 15),
+('Pulsera de Moda', 'Accesorios', 25.00, 60);
