@@ -36,4 +36,18 @@ public class VentasController {
     public double[] finalizarJornada(int idJornada, int diasTrabajados, double sueldoDiario) {
         return jornadaDAO.cerrarDefinitivo(idJornada, diasTrabajados, sueldoDiario);
     }
+
+    // --- MÉTODOS QUE LE FALTABAN PARA LA VISTA ---
+
+    public double getSubtotalSabado() {
+        // Retorna el subtotal de sábado desde la jornada activa o DAO
+        Jornada activa = obtenerJornadaActiva();
+        return (activa != null) ? activa.getSubtotalSabado() : 0.0;
+    }
+
+    public double getSubtotalDomingo() {
+        // Retorna el subtotal de domingo desde la jornada activa o DAO
+        Jornada activa = obtenerJornadaActiva();
+        return (activa != null) ? activa.getSubtotalDomingo() : 0.0;
+    }
 }
