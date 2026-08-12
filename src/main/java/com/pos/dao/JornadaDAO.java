@@ -3,7 +3,6 @@ package com.pos.dao;
 import com.pos.conexion.ConexionBD;
 import com.pos.model.DetalleVenta;
 import com.pos.model.Jornada;
-
 import java.sql.*;
 import java.util.List;
 
@@ -24,7 +23,7 @@ public class JornadaDAO {
                 return j;
             }
         } catch (SQLException e) {
-            System.err.println("❌ Error al buscar jornada: " + e.getMessage());
+            System.err.println("Error al buscar jornada: " + e.getMessage());
         }
         return null;
     }
@@ -40,7 +39,7 @@ public class JornadaDAO {
             ResultSet rs = ps.getGeneratedKeys();
             if (rs.next()) return rs.getInt(1);
         } catch (SQLException e) {
-            System.err.println("❌ Error al iniciar jornada: " + e.getMessage());
+            System.err.println("Error al iniciar jornada: " + e.getMessage());
         }
         return -1;
     }
@@ -48,8 +47,7 @@ public class JornadaDAO {
     public boolean guardarVenta(int idJornada, String dia, double total, List<DetalleVenta> detalles) {
         Connection con = ConexionBD.getInstancia();
         try {
-            con.setAutoCommit(false); // Inicio de Transacción ACID
-
+            con.setAutoCommit(false);
             String sqlVenta = "INSERT INTO venta (id_jornada, dia_semana, total) VALUES (?, ?, ?)";
             PreparedStatement psV = con.prepareStatement(sqlVenta, Statement.RETURN_GENERATED_KEYS);
             psV.setInt(1, idJornada);
@@ -88,12 +86,11 @@ public class JornadaDAO {
             psJ.setInt(2, idJornada);
             psJ.executeUpdate();
 
-            con.commit(); // Confirmar cambios
+            con.commit();
             con.setAutoCommit(true);
             return true;
         } catch (SQLException e) {
             try { con.rollback(); con.setAutoCommit(true); } catch (SQLException ex) { ex.printStackTrace(); }
-            System.err.println("❌ Rollback ejecutado por error: " + e.getMessage());
             return false;
         }
     }
